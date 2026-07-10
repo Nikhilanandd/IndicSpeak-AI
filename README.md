@@ -1,62 +1,186 @@
-# AI-Powered Assistive Learning System for Indian Regional Languages
+# IndicSpeak AI
 
-An interactive, multilingual learning platform that helps users improve **pronunciation** and **grammar** in Indian regional languages such as **Telugu, Hindi, and Tamil**.
+Indic Language Speech Recognition using wav2vec2 models from Hugging Face Hub.
 
-The system combines **Automatic Speech Recognition (ASR)** and **Natural Language Processing (NLP)** to analyze spoken input, detect errors, and provide **real-time corrective feedback**.
+[![Python](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
+[![License](https://img.shields.io/badge/license-GPL%20v3-red.svg)](LICENSE)
+[![Tests](https://github.com/nikhil/IndicSpeak-AI/workflows/tests/badge.svg)](https://github.com/nikhil/IndicSpeak-AI/actions)
+[![Code Style](https://img.shields.io/badge/code%20style-ruff-000000.svg)](https://github.com/astral-sh/ruff)
+[![Type Checking](https://img.shields.io/badge/type%20checking-mypy-blue.svg)](https://github.com/mypyc/mypy)
 
----
+## Overview
 
-## Project Overview and Goals
+IndicSpeak AI provides Automatic Speech Recognition (ASR) for Indian regional languages using state-of-the-art wav2vec2 models from Hugging Face Hub. The project is designed for building AI-powered assistive learning systems for languages like Telugu, Hindi, Tamil, and more.
 
-This project is designed as an AI tutor for language learners. It listens to user speech, transcribes it, evaluates pronunciation quality, checks grammar, and suggests corrections in a learner-friendly format.
+## Supported Languages
 
-### Goals
-- Improve spoken fluency in regional Indian languages
-- Detect and explain pronunciation mistakes at word/phoneme level
-- Identify grammar errors and suggest corrected sentence forms
-- Provide instant and actionable feedback
-- Build a scalable and extensible multilingual educational tool
+| Language | Model | Status | Source |
+|----------|-------|--------|--------|
+| **Telugu** | `swechatelangana/swecha-gonthuka-asr` | ✅ Public | [Swecha Gonthuka](https://huggingface.co/swechatelangana/swecha-gonthuka-asr) |
+| Hindi | `ai4bharat/indicwav2vec-hindi` | 🔒 Gated | AI4Bharat |
+| Tamil | `ai4bharat/indicwav2vec-tamil` | 🔒 Gated | AI4Bharat |
+| Marathi | `ai4bharat/indicwav2vec-marathi` | 🔒 Gated | AI4Bharat |
+| Gujarati | `ai4bharat/indicwav2vec-gujarati` | 🔒 Gated | AI4Bharat |
+| Bengali | `ai4bharat/indicwav2vec-bengali` | 🔒 Gated | AI4Bharat |
+| Kannada | `ai4bharat/indicwav2vec-kannada` | 🔒 Gated | AI4Bharat |
+| Malayalam | `ai4bharat/indicwav2vec-malayalam` | 🔒 Gated | AI4Bharat |
+| Odia | `ai4bharat/indicwav2vec-odia` | 🔒 Gated | AI4Bharat |
+| Punjabi | `ai4bharat/indicwav2vec-punjabi` | 🔒 Gated | AI4Bharat |
 
----
+> **Note**: Models marked 🔒 Gated require authentication on Hugging Face Hub. You must request access at the model page and set `HF_TOKEN` environment variable or run `huggingface-cli login`.
 
-## Key Features
+### Swecha Gonthuka ASR (Telugu)
 
-- **Multilingual support**: Telugu, Hindi, Tamil (extensible to more languages)
-- **Speech-to-text pipeline** using transformer-based ASR
-- **Pronunciation error detection** with confidence/alignment signals
-- **Grammar correction and explanation** using NLP models
-- **Real-time feedback loop** (score + correction + suggestion)
-- **User progress tracking** (optional module for future versions)
+Telugu automatic speech recognition model (wav2vec2-based), trained on the **Swecha Gonthuka dataset**.
 
----
+- **Training data**: Swecha Gonthuka dataset
+- **Language**: Telugu (te)
+- **Architecture**: wav2vec2-base
+- **Sample rate**: 16kHz
+- **Framework**: PyTorch / Transformers
+- **Format**: Safetensors
+- **Evaluation**: Telugu-only test sets with Character Error Rate (CER)
 
-## ASR + Pronunciation + Grammar Pipeline Details
+## Installation
 
-### 1. Audio Input and Preprocessing
-- Capture user speech from microphone or uploaded audio.
-- Normalize audio and remove noise where possible.
-- Segment speech into processable chunks for low-latency inference.
+```bash
+# Using uv (recommended)
+uv sync
 
-### 2. ASR Module (Speech to Text)
-- Use transformer-based ASR models to transcribe spoken language.
-- Generate transcript with token/word confidence scores.
-- Support Telugu, Hindi, and Tamil through multilingual or language-specific checkpoints.
+# Using pip
+pip install -e .
 
-### 3. Pronunciation Assessment Module
-- Compare spoken output against expected text or reference pronunciation.
-- Detect pronunciation issues such as substitution, omission, and stress errors.
-- Use alignment and confidence signals to localize problematic words/phonemes.
+# With development dependencies
+uv sync --extra dev
+```
 
-### 4. Grammar Analysis Module
-- Process ASR transcript through grammar-checking NLP models.
-- Identify grammatical issues such as tense mismatch, agreement errors, and word-order mistakes.
-- Produce corrected sentence candidates with error labels.
+## Quick Start
 
-### 5. Feedback Generation Module
-- Combine pronunciation and grammar results into a unified response.
-- Provide clear corrective feedback with examples and improvement tips.
-- Return a learner-friendly score and priority areas for practice.
+### Python API
 
-### 6. Real-Time Interaction Layer
-- Display transcript, highlights, and corrections in near real time.
-- Allow users to retry the same phrase and track improvement across attempts.
+```python
+from indic_speak_ai import load_asr_model
+
+# Load Telugu ASR model (publicly available)
+model = load_asr_model("telugu")
+
+# Transcribe audio file
+result = model.transcribe("audio.wav")
+print(f"Transcription: {result.text}")
+print(f"Language: {result.language}")
+print(f"Confidence: {result.confidence:.2f}")
+
+# Batch transcription
+results = model.transcribe_batch(["audio1.wav", "audio2.wav"])
+```
+
+### CLI
+
+```bash
+# Transcribe single file
+uv run indic-speak-ai transcribe audio.wav --language telugu
+
+# Batch transcribe
+uv run indic-speak-ai batch audio1.wav audio2.wav --language telugu
+
+# List supported languages
+uv run indic-speak-ai languages
+```
+
+## Project Structure
+
+```
+IndicSpeak-AI/
+├── src/indic_speak_ai/
+│   ├── __init__.py          # Main exports
+│   ├── cli.py               # CLI entry point
+│   └── asr/
+│       ├── __init__.py      # ASR module exports
+│       ├── asr.py           # Main ASR model wrapper
+│       └── config.py        # Language configurations
+├── examples/
+│   └── basic_usage.py       # Usage examples
+├── tests/
+│   └── test_asr.py          # Unit tests
+├── pyproject.toml           # Project configuration
+├── README.md                # This file
+├── CHANGELOG.md             # Version history
+├── LICENSE                  # GPL v3 license
+├── CONTRIBUTING.md          # Contribution guidelines
+└── CODE_OF_CONDUCT.md       # Community standards
+```
+
+## Development
+
+```bash
+# Install dev dependencies
+uv sync --extra dev
+
+# Run tests
+uv run pytest tests/ -v
+
+# Lint code
+uv run ruff check .
+uv run ruff format .
+
+# Type check
+uv run mypy src/
+
+# Run pre-commit hooks
+uv run pre-commit run --all-files
+```
+
+## Configuration
+
+The ASR model supports the following options:
+
+```python
+model = load_asr_model(
+    language="telugu",           # Language code
+    model_id="custom/model-id",  # Override model (optional)
+    use_pipeline=True,           # Use HF pipeline (default)
+    device="cuda"                # Device: cuda, cpu, mps
+)
+```
+
+## Requirements
+
+- Python >= 3.10
+- PyTorch >= 2.2
+- Transformers >= 4.38
+- Librosa >= 0.10
+- Accelerate >= 0.27
+
+## Citation
+
+If you use Swecha Gonthuka ASR in your research, please cite:
+
+```bibtex
+@misc{swecha-gonthuka-asr,
+  title={Swecha Gonthuka ASR: Telugu Automatic Speech Recognition},
+  author={Swecha Telangana},
+  year={2024},
+  publisher={Hugging Face},
+  howpublished={\url{https://huggingface.co/swechatelangana/swecha-gonthuka-asr}}
+}
+```
+
+## License
+
+This project is licensed under the **GNU General Public License v3.0** - see the [LICENSE](LICENSE) file for details.
+
+Model licenses vary by model - check individual model cards on Hugging Face Hub.
+
+## Contributing
+
+Contributions are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines on:
+- Reporting issues
+- Submitting pull requests
+- Adding new languages
+- Code style and testing
+
+## Community
+
+- [Issues](https://github.com/nikhil/IndicSpeak-AI/issues) - Bug reports and feature requests
+- [Discussions](https://github.com/nikhil/IndicSpeak-AI/discussions) - Questions and ideas
+- [Code of Conduct](CODE_OF_CONDUCT.md) - Community standards
